@@ -3,6 +3,8 @@ from datetime import datetime
 import pywikibot
 from pywikibot import pagegenerators
 
+from tasks.statistics.wikidata.sparql_retry import fetch_sparql_items
+
 wiki_site = pywikibot.Site("ar", "wikipedia")
 wikidata_site = pywikibot.Site("wikidata", "wikidata")
 wiki_page_title = "بوابة:أحداث جارية/شريط جانبي/وفيات حديثة"
@@ -40,12 +42,16 @@ LIMIT 20
 #  connect to wikidata
 repo = wiki_site.data_repository()
 
-generator = pagegenerators.PreloadingEntityGenerator(pagegenerators.WikidataSPARQLPageGenerator(query, site=repo))
+try:
+    items = fetch_sparql_items(query, repo)
+except Exception as exc:  # noqa: BLE001 - do not kill the daily statistics run
+    pywikibot.error(f"SPARQL query failed after retries, skipping update: {exc}")
+    raise SystemExit(0)
 
 #  start add item to list
 list_of_items = []
 
-for item in generator:
+for item in items:
     #  we add unix timestamp to make sort desc cos order by of query not work
     # todo: find better a way to make sort
     try:
