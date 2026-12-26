@@ -123,6 +123,7 @@ class ArchivePage:
             The formatted header text
         """
         return f"""
+{{{{أرشيف نقاش}}}}
 {{{{تصفح أرشيف|{self.page_number}}}}}
 {{{{تمت الأرشفة}}}}
 

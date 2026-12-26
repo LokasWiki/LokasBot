@@ -108,7 +108,7 @@ class TestPhotoLabController(unittest.TestCase):
         # Set up full archive
         self.mock_repo.add_page(
             "ويكيبيديا:ورشة الصور/أرشيف 1",
-            # "{{أرشيف نقاش}}\ncontent"
+            "{{أرشيف نقاش}}\ncontent"
         )
         self.mock_repo.add_archive_page(1, "ويكيبيديا:ورشة الصور/أرشيف 1")
         self.mock_repo.add_template_to_page(

@@ -184,7 +184,7 @@ class TestArchivePageEdgeCases(unittest.TestCase):
             base_prefix="مستخدم:اختبار/أرشيف"
         )
         self.assertEqual(page.title, "مستخدم:اختبار/أرشيف 1")
-        self.assertEqual(page.get_header(), "\n{{تصفح أرشيف|1}}\n{{تمت الأرشفة}}\n\n")
+        self.assertEqual(page.get_header(), "\n{{أرشيف نقاش}}\n{{تصفح أرشيف|1}}\n{{تمت الأرشفة}}\n\n")
     
     def test_entries_none_initialization(self):
         """Test initialization with None entries."""
