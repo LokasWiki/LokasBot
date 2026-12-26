@@ -69,8 +69,13 @@ class DeadEnd:
         number_of_link = 0
         links = self.parsed.wikilinks
         for link in links:
+            # Links such as [[#قسم]] have an empty title; pywikibot.Page()
+            # raises ValueError("Title must be specified and not empty ...").
+            link_title = (link.title or "").strip()
+            if not link_title:
+                continue
             try:
-                temp_page = pywikibot.Page(self.page.site, link.title)
+                temp_page = pywikibot.Page(self.page.site, link_title)
                 if temp_page.exists():
                     if temp_page.namespace() == 0:
                         if temp_page.isRedirectPage():

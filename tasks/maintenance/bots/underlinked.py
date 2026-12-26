@@ -74,18 +74,23 @@ class UnderLinked:
         links_list = []
         links = self.parsed.wikilinks
         for link in links:
+            # Links such as [[#قسم]] have an empty title; pywikibot.Page()
+            # raises ValueError("Title must be specified and not empty ...").
+            link_title = (link.title or "").strip()
+            if not link_title:
+                continue
             try:
-                temp_page = pywikibot.Page(self.page.site, link.title)
+                temp_page = pywikibot.Page(self.page.site, link_title)
                 if temp_page.exists():
                     if temp_page.namespace() == 0:
                         if temp_page.isRedirectPage():
                             temp_page_redirect = temp_page.getRedirectTarget()
                             if temp_page_redirect.exists() and temp_page_redirect.namespace() == 0:
-                                links_list.append(prepare_str(link.title))
+                                links_list.append(prepare_str(link_title))
                                 if len(list(set(links_list))) >= 4:
                                     break
                         else:
-                            links_list.append(prepare_str(link.title))
+                            links_list.append(prepare_str(link_title))
                             if len(list(set(links_list))) >= 4:
                                 break
 
