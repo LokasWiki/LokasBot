@@ -98,12 +98,12 @@ def print_results(results: dict) -> None:
     for page_name in results['archived']:
         print(f"  ✓ {page_name}")
     
-    if results['failed']:
+    if results.get('failed'):
         print(f"\nFailed: {len(results['failed'])}")
         for page_name in results['failed']:
             print(f"  ✗ {page_name}")
     
-    if results['skipped']:
+    if results.get('skipped'):
         print(f"\nSkipped: {len(results['skipped'])}")
         for page_name in results['skipped']:
             print(f"  - {page_name}")

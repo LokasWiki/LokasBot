@@ -114,8 +114,7 @@ class ManageArchives:
             return has_bots or has_nobots
         except Exception as e:
             self.logger.warning(f"Could not check bot restrictions for {page_title}: {str(e)}")
-            return False
-    
+            return False    
     def add_entry_to_archive(self, archive_page: ArchivePage, entry: ArchiveEntry) -> bool:
         """
         Add an entry to an archive page.
@@ -166,8 +165,13 @@ class ManageArchives:
                 page_name = ""
                 
                 for arg in arguments:
-                    if arg.name.strip() == str(arg.positional):
-                        page_name = arg.value.strip()
+                    # Positional arguments (e.g. {{طلب ورشة صور|Page name}})
+                    if arg.positional:
+                        page_name = str(arg.value).strip()
+                        break
+                    # Explicitly named first parameter
+                    if str(arg.name).strip() == "1":
+                        page_name = str(arg.value).strip()
                         break
                 
                 if page_name:

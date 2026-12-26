@@ -35,15 +35,21 @@ class PywikibotWiki(WikiRepository):
         Args:
             site (pywikibot.Site, optional): The wiki site to use
         """
-        # Configure pywikibot to ignore bot templates for this task
-        # This allows editing pages even with {{bots}} or {{nobots}} templates
+        # Disable pywikibot's bot-template checks ({{bots}}, {{nobots}},
+        # {{أرشيف نقاش}} / archived-page templates, {{تحرر}} / {{in use}}).
+        # Archive pages carry {{أرشيف نقاش}}, which would otherwise make
+        # Page.botMayEdit() return False and block every save for this task.
         pywikibot.config.put_throttle = 0  # No delay between edits
+        pywikibot.config.ignore_bot_templates = True
         
         self.site = site or pywikibot.Site()
         self.logger = logging.getLogger(__name__)
         
         # Log configuration
-        self.logger.info("PywikibotWiki initialized with bot template checks disabled")
+        self.logger.info(
+            "PywikibotWiki initialized with bot template checks disabled "
+            f"(ignore_bot_templates={pywikibot.config.ignore_bot_templates})"
+        )
     
     def get_main_requests_page_content(self) -> str:
         """

@@ -6,7 +6,7 @@ The Photo Lab Task (`photo_lab`) is a Python automation bot designed for Arabic 
 
 ## What Problem Does It Solve?
 
-On Arabic Wikipedia, the Photo Workshop (ورشة الصور) is a page where users can request images for articles. When a request is fulfilled (indicated by the presence of a `منظور` template on the request page), it should be archived to keep the main requests page clean and manageable.
+On Arabic Wikipedia, the Photo Workshop (ورشة الصور) is a page where users can request images for articles. When a request is fulfilled — indicated by a completion marker on the request page (`{{منظور}}`, `{{تم}}`/`{{نفذ}}`, `{{لم يتم}}`/`{{لم ينفذ}}`, or `{{وضع طلب|1}}` / `{{وضع طلب|0}}`) — it should be archived to keep the main requests page clean and manageable. Requests explicitly marked as in progress (`{{وضع طلب|ينفذ}}`, `{{وضع طلب|3}}`, `{{وضع طلب|مؤجل}}`, `{{وضع طلب|انتظار}}`) are never archived unless `{{منظور}}` is present.
 
 **Manual Process (Before this bot):**
 - Volunteers had to manually check each request page
@@ -105,7 +105,7 @@ tasks/photo_lab/
 | Page | Purpose | Action |
 |------|---------|--------|
 | `ويكيبيديا:ورشة الصور/طلبات` | Main requests page | Read, remove completed templates |
-| `ويكيبيديا:ورشة الصور/طلبات/{page_name}` | Individual request pages | Check for `منظور` template |
+| `ويكيبيديا:ورشة الصور/طلبات/{page_name}` | Individual request pages | Check for completion markers (`منظور`, `تم`/`نفذ`, `لم يتم`/`لم ينفذ`, `وضع طلب` = 0/1) |
 | `ويكيبيديا:ورشة الصور/أرشيف N` | Archive pages | Create or update with completed requests |
 
 ## Configuration
@@ -116,7 +116,9 @@ The task uses the following constants defined in the code:
 
 - **Main Page**: `ويكيبيديا:ورشة الصور/طلبات`
 - **Request Template**: `طلب ورشة صور`
-- **Completion Template**: `منظور`
+- **Completion Markers**: `{{منظور}}`, `{{تم}}`/`{{نفذ}}`, `{{لم يتم}}`/`{{لم ينفذ}}`, `{{وضع طلب|1}}` / `{{وضع طلب|0}}` (`مقبول` / `مرفوض`)
+- **In-progress markers (never archived)**: `{{وضع طلب|ينفذ}}`, `{{وضع طلب|3}}`, `{{وضع طلب|جاري}}`, `{{وضع طلب|مؤجل}}`, `{{وضع طلب|انتظار}}` — unless `{{منظور}}` is present
+- **Bot-template checks**: disabled (`pywikibot.config.ignore_bot_templates = True`) so archive pages carrying `{{أرشيف نقاش}}` can be edited
 - **Archive Prefix**: `ويكيبيديا:ورشة الصور/أرشيف`
 - **Max Entries per Archive**: 10
 
