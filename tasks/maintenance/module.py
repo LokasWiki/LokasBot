@@ -7,7 +7,7 @@ import pywikibot
 from sqlalchemy.orm import Session
 
 from core.utils.file import File
-from core.utils.helpers import check_status, prepare_str, check_edit_age
+from core.utils.helpers import check_status, prepare_str, check_edit_age, save_page_skipping_locked
 from core.utils.pipeline import Pipeline
 from core.utils.wikidb import Database
 from database.models import Page, Status as Model_Status
@@ -162,8 +162,8 @@ class ProcessArticle:
                                 # write processed text back to the page
                                 if self.pipeline.hasChange() and check_status("مستخدم:LokasBot/إيقاف مهمة صيانة المقالات"):
                                     print("start save " + self.page.title())
-                                    self.page.text = processed_text
-                                    self.page.save(summary=clean_summary(processed_summary))
+                                    save_page_skipping_locked(self.page, processed_text,
+                                                              clean_summary(processed_summary))
                                 else:
                                     print("page not changed " + self.page.title())
 

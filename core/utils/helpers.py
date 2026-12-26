@@ -57,3 +57,22 @@ def check_edit_age(page, number_of_hours=3):
         logging.exception(e)
 
     return status
+
+def save_page_skipping_locked(page, text: str, summary: str) -> bool:
+    """Save ``text`` to ``page``; skip (and log at warning level) if locked.
+
+    Sysop-protected pages (e.g. ``الصفحة الرئيسة``) raise
+    ``pywikibot.exceptions.LockedPageError`` on save.  Maintenance and
+    webcite used to log the full traceback and retry forever; protected
+    pages should simply be dropped from the queue.
+
+    Returns:
+        bool: True if saved, False if the page was locked and skipped.
+    """
+    page.text = text
+    try:
+        page.save(summary=summary)
+    except pywikibot.exceptions.LockedPageError:
+        logging.warning(f"Page [[{page.title()}]] is locked; skipping.")
+        return False
+    return True
