@@ -15,6 +15,11 @@ class PywikibotWikiRepository(WikiRepository):
 
     def __init__(self, site: Optional[pywikibot.Site] = None,
                  max_history: int = 5000, minor_edit: bool = True):
+        # Disable pywikibot's bot-template checks: user-talk archive pages
+        # carry {{أرشيف نقاش}} (pywikibot's archived_page_templates['ar']),
+        # which made Page.botMayEdit() return False and blocked every save
+        # to those archives (292 failed saves in the last two weeks).
+        pywikibot.config.ignore_bot_templates = True
         self.site = site or pywikibot.Site()
         self.max_history = max_history
         self.minor_edit = minor_edit
