@@ -59,19 +59,30 @@ class Database:
     def get_content_from_database(self):
         """Executes the current SQL query and stores the result in the `result` attribute.
 
+        Retries once with a fresh connection when MySQL drops the connection
+        (2006 server has gone away / 2013 lost connection during query), and
+        closes the connection that was actually used.
+
         Raises:
             pymysql.err.OperationalError: If a connection to the database cannot be established.
         """
-        try:
-            # Create a cursor page
-            with self.connection.cursor() as cursor:
-                # Execute the SELECT statement
-                cursor.execute(self._query)
-                # Fetch all the rows of the result
-                self.result = cursor.fetchall()
-        finally:
-            # Close the connection
-            self.connection.close()
+        for attempt in (1, 2):
+            connection = self.connection
+            try:
+                # Create a cursor page
+                with connection.cursor() as cursor:
+                    # Execute the SELECT statement
+                    cursor.execute(self._query)
+                    # Fetch all the rows of the result
+                    self.result = cursor.fetchall()
+                return
+            except pymysql.err.OperationalError:
+                self._connection = None
+                if attempt == 2:
+                    raise
+            finally:
+                connection.close()
+                self._connection = None
 
     @connection.setter
     def connection(self, value):
