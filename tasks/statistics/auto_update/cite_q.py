@@ -25,14 +25,20 @@ def check(page_title):
 
 
 def main(*args: str) -> int:
-    if check(page_name):
+    try:
+        if check(page_name):
 
-        # Create an instance of the ArticleTables class
-        tables = ArticleTables()
-        tables.add_table("main_table", columns, header_text=header_page, end_row_text=end_row_in_main)
-        # Create an instance of the updater and update the page
-        updater = UpdatePage(query, file_path, page_name, tables)
-        updater.update()
+            # Create an instance of the ArticleTables class
+            tables = ArticleTables()
+            tables.add_table("main_table", columns, header_text=header_page, end_row_text=end_row_in_main)
+            # Create an instance of the updater and update the page
+            updater = UpdatePage(query, file_path, page_name, tables)
+            updater.update()
+    except Exception as exc:
+        # A network/API failure after pywikibot's own retries used to bubble
+        # up as an uncaught ApiTimeoutError (CRITICAL traceback every 5 min).
+        pywikibot.error(f"statistics auto-update failed for {page_name}: {exc!r}")
+        return 1
 
     return 0
 
