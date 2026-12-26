@@ -1,6 +1,21 @@
 from tasks.statistics.module import UpdatePage, ArticleTables, index
 
 
+def parse_range_bound(value) -> int:
+    """Parse a ``block_target`` range bound (hex, optional ``v6-`` prefix).
+
+    IPv4 bounds are 8 hex chars, IPv6 bounds are 32 hex chars prefixed with
+    ``v6-`` (e.g. ``v6-200116A400ADC6B50000000000000000``).  Older code did a
+    plain ``int(value, 16)`` which crashed the whole task with
+    ``ValueError: invalid literal for int() with base 16`` on IPv6 rows.
+    """
+    text = value.decode("utf-8") if isinstance(value, (bytes, bytearray)) else str(value)
+    text = text.strip()
+    if text.lower().startswith("v6-"):
+        text = text[3:]
+    return int(text, 16)
+
+
 class IPRangeCalculator:
     def __init__(self, bt_address, bt_range_start, bt_range_end):
         self.bt_address = bt_address
@@ -8,10 +23,8 @@ class IPRangeCalculator:
         self.bt_range_end = bt_range_end
 
     def get_ip_range(self):
-        # bt_range_start/bt_range_end are hexadecimal:
-        # 8 chars for IPv4, 16 chars for IPv6
-        start_range_int = int(self.bt_range_start, 16)
-        end_range_int = int(self.bt_range_end, 16)
+        start_range_int = parse_range_bound(self.bt_range_start)
+        end_range_int = parse_range_bound(self.bt_range_end)
         return end_range_int - start_range_int + 1
 
 
