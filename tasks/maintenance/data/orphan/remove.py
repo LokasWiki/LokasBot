@@ -14,7 +14,7 @@ custom_query = """SELECT page_title AS "pl_2_title",
         from pagelinks
                  inner join linktarget ON lt_id = pl_target_id
         where pl_from_namespace = 0
-          and pl_title in (select page_title
+          and lt_title in (select page_title
                            from redirect
                                     inner join page on rd_from = page_id
                            where page_namespace = 0
@@ -30,7 +30,7 @@ custom_query = """SELECT page_title AS "pl_2_title",
                               from pagelinks
                                        inner join linktarget ON lt_id = pl_target_id
                               where pl_from_namespace = 0
-                                and pl_title = page_title
+                                and lt_title = page_title
                                 and lt_namespace = 0
                                 and pl_from in (select page_id
                                                 from page
@@ -43,7 +43,7 @@ custom_query = """SELECT page_title AS "pl_2_title",
         from pagelinks
                  inner join linktarget ON lt_id = pl_target_id
         where pl_from_namespace = 0
-          and pl_title = page_title
+          and lt_title = page_title
           and lt_namespace = 0
           and pl_from in (select page_id
                           from page
