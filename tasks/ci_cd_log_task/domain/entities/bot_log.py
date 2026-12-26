@@ -114,10 +114,16 @@ class BotLog:
         """
         Get the wiki page title for this log.
 
+        The log page lives in the bot's own userspace
+        (``مستخدم:LokasBot/CI-CD log``).  It used to be placed under
+        ``مستخدم:CI-CD log/<tool>``, but that account does not exist and the
+        wiki now rejects edits to pages of non-existent users with
+        ``permissiondenied``.
+
         Returns:
             str: Wiki page title
         """
-        return f'مستخدم:CI-CD log/{self.tool_name}'
+        return f'مستخدم:{self.tool_name}/CI-CD log'
 
     @classmethod
     def create_with_defaults(
