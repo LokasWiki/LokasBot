@@ -1,3 +1,5 @@
+import logging
+
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
@@ -58,3 +60,16 @@ def get_page_count(session, pages_type):
     count = query1.scalar()
 
     return count
+
+
+def safe_rollback(session) -> None:
+    """Roll back a SQLAlchemy session, swallowing any rollback error.
+
+    After a failed flush/commit (e.g. MySQL "server has gone away") the
+    session is left in a "pending rollback" state and every later use raises
+    PendingRollbackError.  Call this before reusing the session.
+    """
+    try:
+        session.rollback()
+    except Exception as exc:  # noqa: BLE001 - rollback must never raise
+        logging.warning(f"Session rollback failed: {exc}")

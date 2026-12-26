@@ -55,4 +55,5 @@ class Statistic(Base):
         return f"statistics(id={self.id!r}, key={self.key!r}), value={self.value!r})"
 
 
-Base.metadata.create_all(engine)
+if engine is not None:
+    Base.metadata.create_all(engine)
