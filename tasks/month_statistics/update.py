@@ -19,21 +19,9 @@ from core.utils.wikidb import Database
 script_dir = os.path.dirname(__file__)
 
 
-def setup_logging() -> None:
-    log_level_name = os.getenv("LOG_LEVEL", "INFO").upper()
-    log_level = getattr(logging, log_level_name, logging.INFO)
-    log_file_path = os.path.join(script_dir, "..", "..", "logs", "month_statistics.log")
-    logging.basicConfig(
-        level=log_level,
-        format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
-        handlers=[
-            logging.FileHandler(log_file_path),
-            logging.StreamHandler(),
-        ],
-    )
+from tasks.month_statistics.logging_setup import setup_logging
 
-
-setup_logging()
+setup_logging(script_dir)
 logger = logging.getLogger(__name__)
 
 site = pywikibot.Site()
