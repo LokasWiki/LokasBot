@@ -6,7 +6,7 @@ import pywikibot
 from sqlalchemy.orm import Session
 
 from database.engine import engine
-from database.helpers import get_articles, get_page_count, update_page_statuses_to_pending
+from database.helpers import get_articles, get_page_count, update_page_statuses_to_pending, safe_rollback
 from database.models import TaskName
 from module import ProcessArticle
 
@@ -18,9 +18,14 @@ def read(thread_number):
         with Session(engine) as session:
 
             for row in get_articles(session, thread_number, pages_type=TaskName.MAINTENANCE):
-                process_article = ProcessArticle(site=site, session=session, id=row[0], title=row[1],
-                                                 thread_number=thread_number)
-                process_article.start()
+                try:
+                    process_article = ProcessArticle(site=site, session=session, id=row[0], title=row[1],
+                                                     thread_number=thread_number)
+                    process_article.start()
+                except Exception as e:  # noqa: BLE001 - keep the batch going
+                    logging.error(f"Error while processing {row[1]}: {e}")
+                    logging.exception(e)
+                    safe_rollback(session)
 
 
     except Exception as e:

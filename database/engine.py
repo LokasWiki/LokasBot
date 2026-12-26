@@ -22,17 +22,39 @@ url= ai_flask_url
 config_path = os.path.join(home_path, 'config.ini')
 
 
-# Read the configuration file
-config = configparser.ConfigParser()
-config.read(config_path)
+def make_engine(url: str, echo: bool = False, pool_recycle: int = 1800):
+    """Create the database engine with dead-connection protection.
 
-# Get the MySQL connection details from the configuration file
-username = config.get('mysql', 'username')
-password = config.get('mysql', 'password')
-host = config.get('mysql', 'host')
-port = config.get('mysql', 'port')
-database = config.get('mysql', 'database')
+    ``pool_pre_ping`` tests a pooled connection before using it, so MySQL
+    "server has gone away" errors are recovered transparently instead of
+    failing the task with ``OperationalError`` / ``PendingRollbackError``;
+    ``pool_recycle`` recycles connections older than 30 minutes.
+    """
+    return create_engine(
+        url,
+        echo=echo,
+        pool_pre_ping=True,
+        pool_recycle=pool_recycle,
+    )
+
+
+def load_engine(path: str = config_path):
+    """Build the MySQL engine from ``config.ini`` (``None`` if not configured)."""
+    config = configparser.ConfigParser()
+    config.read(path)
+    if not config.has_section('mysql'):
+        return None
+
+    username = config.get('mysql', 'username')
+    password = config.get('mysql', 'password')
+    host = config.get('mysql', 'host')
+    port = config.get('mysql', 'port')
+    database = config.get('mysql', 'database')
+
+    return make_engine(
+        f'mysql+pymysql://{username}:{password}@{host}:{port}/{database}'
+    )
+
 
 # Create the database engine
-engine = create_engine(f'mysql+pymysql://{username}:{password}@{host}:{port}/{database}',echo=False)
-
+engine = load_engine()
