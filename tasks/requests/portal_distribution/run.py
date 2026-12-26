@@ -10,6 +10,7 @@ from tasks.maintenance.bots.portals_bar import PortalsBar
 from tasks.maintenance.bots.portals_merge import PortalsMerge
 from tasks.requests.core.database.engine import engine
 from tasks.requests.core.database.models import Request, Status, Page
+from tasks.requests.core.save_guard import is_permanent_save_error, skip_reason
 
 # Create an instance of the RequestsPage class
 site = pywikibot.Site()
@@ -34,6 +35,13 @@ try:
             try:
                 p = pywikibot.Page(site, title=str(page.page_name), ns=0)
                 if p.exists():
+                    reason = skip_reason(p, site)
+                    if reason:
+                        print(f"Skipping '{p.title()}': {reason}")
+                        page.status = Status.COMPLETED
+                        page.extra = f"skipped: {reason}"
+                        session.commit()
+                        continue
                     # check if portal is found in page with different name
                     found = False
                     for p2 in p.linkedPages(namespaces=100, content=False):
@@ -64,6 +72,11 @@ try:
                 just_the_string = traceback.format_exc()
                 print(just_the_string)
                 session.rollback()
+                if is_permanent_save_error(e):
+                    print(f"Skipping permanently failed page: {page.page_name}")
+                    page.status = Status.COMPLETED
+                    page.extra = f"skipped: {str(e).splitlines()[0][:200]}"
+                    session.commit()
 
 except Exception as e:
     print(f"An error occurred: {e}")

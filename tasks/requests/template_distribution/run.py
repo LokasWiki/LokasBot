@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 from core.utils.helpers import prepare_str
 from tasks.requests.core.database.engine import engine
 from tasks.requests.core.database.models import Request, Status, Page
+from tasks.requests.core.save_guard import is_permanent_save_error, skip_reason
 
 # Create an instance of the RequestsPage class
 site = pywikibot.Site()
@@ -28,6 +29,13 @@ try:
             try:
                 link = pywikibot.Page(site, page.page_name)
                 if link.exists() and link.namespace() == 0:
+                    reason = skip_reason(link, site)
+                    if reason:
+                        print(f"Skipping '{link.title()}': {reason}")
+                        page.status = Status.COMPLETED
+                        page.extra = f"skipped: {reason}"
+                        session.commit()
+                        continue
                     template_found = False
                     for tpl in link.templates(content=False):
                         tpl_title = prepare_str(tpl.title())
@@ -65,6 +73,11 @@ try:
                 just_the_string = traceback.format_exc()
                 print(just_the_string)
                 session.rollback()
+                if is_permanent_save_error(e):
+                    print(f"Skipping permanently failed page: {page.page_name}")
+                    page.status = Status.COMPLETED
+                    page.extra = f"skipped: {str(e).splitlines()[0][:200]}"
+                    session.commit()
 
 except Exception as e:
     print(f"An error occurred: {e}")
