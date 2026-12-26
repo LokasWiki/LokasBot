@@ -55,6 +55,11 @@ try:
 
                     page.status = Status.COMPLETED
                     session.commit()
+                else:
+                    print(f"Skipping '{page.page_name}': page does not exist")
+                    page.status = Status.COMPLETED
+                    page.extra = "skipped: page does not exist"
+                    session.commit()
             except Exception as e:
                 print(f"An error occurred where save : {e}")
                 just_the_string = traceback.format_exc()
