@@ -4,7 +4,7 @@ import logging
 import pywikibot
 from sqlalchemy.orm import Session
 
-from core.utils.helpers import check_status, check_edit_age
+from core.utils.helpers import check_status, check_edit_age, save_page_skipping_locked
 from core.utils.wikidb import Database
 from database.models import Page, Status as Model_Status
 from tasks.webcite.modules.parsed import Parsed
@@ -66,8 +66,7 @@ class ProcessArticle:
                                 if new_text != self.page.text and check_status(
                                         "مستخدم:LokasBot/الإبلاغ عن رابط معطوب أو مؤرشف"):
                                     print("start save " + self.page.title())
-                                    self.page.text = new_text
-                                    self.page.save(new_summary)
+                                    save_page_skipping_locked(self.page, new_text, new_summary)
                                 else:
                                     print("page not changed " + self.page.title())
 
