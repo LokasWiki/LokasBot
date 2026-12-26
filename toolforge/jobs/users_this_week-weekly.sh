@@ -3,8 +3,7 @@
 
 . "$HOME"/repos/.venvs/lokas-bot-scripts/bin/activate
 
-export PYWIKIBOT_DIR="$HOME/repos"
-export PYTHONPATH="${PYTHONPATH}:$HOME/repos"
+. "$HOME"/repos/toolforge/jobs/_pywikibot_env.sh
 
 
 python3 "$HOME"/repos/tasks/users_this_week/week.py
