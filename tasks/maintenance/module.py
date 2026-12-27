@@ -7,7 +7,7 @@ import pywikibot
 from sqlalchemy.orm import Session
 
 from core.utils.file import File
-from core.utils.helpers import check_status, prepare_str, check_edit_age, save_page_skipping_locked
+from core.utils.helpers import check_status, prepare_str, check_edit_age, save_page_skipping_locked, is_abuse_filter_disallowed
 from core.utils.pipeline import Pipeline
 from core.utils.wikidb import Database
 from database.helpers import safe_rollback
@@ -171,8 +171,11 @@ class ProcessArticle:
                                 self._delete_page()
 
                             except Exception as e:
-                                logging.error(f"An error occurred while processing {self.title}: {e}")
-                                logging.exception(e)
+                                if is_abuse_filter_disallowed(e):
+                                    logging.warning(f"Page {self.title} blocked by AbuseFilter; delaying.")
+                                else:
+                                    logging.error(f"An error occurred while processing {self.title}: {e}")
+                                    logging.exception(e)
                                 safe_rollback(self.session)
                                 if self.page_query is not None:
                                     self._delay_page(hours=1)
@@ -185,8 +188,11 @@ class ProcessArticle:
 
 
         except Exception as e:
-            logging.error(f"An error occurred while processing {self.title}: {e}")
-            logging.exception(e)
+            if is_abuse_filter_disallowed(e):
+                logging.warning(f"Page {self.title} blocked by AbuseFilter; delaying.")
+            else:
+                logging.error(f"An error occurred while processing {self.title}: {e}")
+                logging.exception(e)
             safe_rollback(self.session)
             if self.page_query is not None:
                 self._delay_page(hours=1)

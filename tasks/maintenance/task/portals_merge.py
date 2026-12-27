@@ -5,7 +5,7 @@ import pywikibot
 from pywikibot import pagegenerators
 
 
-from core.utils.helpers import check_status, save_page_skipping_locked
+from core.utils.helpers import check_status, save_page_skipping_locked, is_abuse_filter_disallowed
 from tasks.maintenance.module import Pipeline,PipelineTasks,clean_summary,TASK_SUMMARY
 
 site = pywikibot.Site()
@@ -35,5 +35,8 @@ for cat in categories_names:
                     print("page not changed " + page.title())
 
         except Exception as e:
-            logging.error(f"An error occurred while processing: {e}")
-            logging.exception(e)
+            if is_abuse_filter_disallowed(e):
+                logging.warning(f"Page [[{page.title()}]] blocked by AbuseFilter; skipping.")
+            else:
+                logging.error(f"An error occurred while processing: {e}")
+                logging.exception(e)
