@@ -23,7 +23,7 @@ def test_invalid_link_titles_are_skipped_without_tracebacks(bot_cls, module, cap
     page = _page()
     bot = bot_cls(
         page,
-        "نص [[وفيات {{عام حالي}}]] ونص [[wikiquote:ar:]] ونص [[عنوان]]",
+        "نص [[وفيات {{عام حالي}}]] ونص [[wikiquote:ar:]] ونص [[خاص:مصادر كتاب/978-0-549-46556-0]] ونص [[عنوان]]",
         "ملخص",
     )
 
@@ -31,6 +31,8 @@ def test_invalid_link_titles_are_skipped_without_tracebacks(bot_cls, module, cap
         def make_page(site, title):
             if title == "wikiquote:ar:":
                 raise pywikibot.exceptions.InvalidPageError(page, "invalid")
+            if title == "خاص:مصادر كتاب/978-0-549-46556-0":
+                raise pywikibot.exceptions.UnsupportedPageError(page)
             p = MagicMock()
             p.exists.return_value = False
             return p
@@ -41,6 +43,6 @@ def test_invalid_link_titles_are_skipped_without_tracebacks(bot_cls, module, cap
 
     titles = [call.args[1] for call in page_cls.call_args_list]
     assert "وفيات {{عام حالي}}" not in titles
-    assert titles == ["wikiquote:ar:", "عنوان"]
+    assert titles == ["wikiquote:ar:", "خاص:مصادر كتاب/978-0-549-46556-0", "عنوان"]
     assert "Traceback" not in caplog.text
     assert not [r for r in caplog.records if r.levelno >= logging.ERROR]
