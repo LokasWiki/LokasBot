@@ -7,6 +7,12 @@ from core.utils.file import File
 from core.utils.helpers import prepare_str
 import wikitextparser as wtp
 
+try:
+    from wikitextparser._wikitext import DeadIndexError
+except ImportError:  # pragma: no cover - older/newer wikitextparser
+    class DeadIndexError(Exception):
+        pass
+
 
 def replace_to(searched_list, arg, template):
     my_arg = None
@@ -44,17 +50,39 @@ class RenameTemplateParameters:
 
     def fix(self):
         text = self.text
-        parsed = wtp.parse(self.text)
-        # todo: edit this to make it faster
         for need_template in self.templates:
-            for template in parsed.templates:
-                if prepare_str(template.name) == prepare_str(need_template[0]):
-                    for saved_new_parameter in need_template[1]:
+            template_name = prepare_str(need_template[0])
+            for saved_new_parameter in need_template[1]:
+                try:
+                    from_str = saved_new_parameter[0]
+                    to_str = saved_new_parameter[1]
+                except (TypeError, IndexError):
+                    continue
+                # Re-parse for every replacement: mutating a template in a
+                # parsed wikitext tree can invalidate spans of the remaining
+                # template objects and raise DeadIndexError on later passes.
+                while True:
+                    parsed = wtp.parse(text)
+                    changed = False
+                    for template in parsed.templates:
                         try:
-                            from_str = saved_new_parameter[0]
-                            to_str = saved_new_parameter[1]
-                            text = str(text).replace(str(template), str(replace_to([from_str], to_str, template)))
+                            if prepare_str(template.name) != template_name:
+                                continue
+                            old_template = str(template)
+                            local = wtp.parse(old_template).templates[0]
+                            new_template = str(
+                                replace_to([from_str], to_str, local))
+                        except DeadIndexError:
+                            continue
                         except Exception as e:
-                            logging.exception(e)
+                            logging.warning(
+                                f"Skipping template parameter rename: {e}")
+                            continue
+                        if new_template != old_template:
+                            text = text.replace(old_template, new_template)
+                            changed = True
+                            break
+                    if not changed:
+                        break
 
         self.text = text
