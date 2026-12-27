@@ -96,6 +96,7 @@ class UnderLinked:
 
             except (pywikibot.exceptions.InvalidPageError,
                     pywikibot.exceptions.InvalidTitleError,
+                    pywikibot.exceptions.UnsupportedPageError,
                     ValueError):
                 continue
             except Exception as e:
