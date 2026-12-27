@@ -30,6 +30,9 @@ def test_archive_it_calls_save_api_only_once():
     assert cite.archive_object.timestamp == "20261227080000"
 
 
+from waybackpy.exceptions import MaximumSaveRetriesExceeded
+
+
 def test_archive_it_handles_connection_error_without_raising(capsys):
     cite = _cite()
     save_api = MagicMock()
@@ -42,3 +45,20 @@ def test_archive_it_handles_connection_error_without_raising(capsys):
     out = capsys.readouterr().out
     assert "Archive connection error" in out
     assert "Traceback" not in out
+
+
+def test_archive_it_handles_max_save_retries_without_traceback(capsys):
+    cite = _cite()
+    save_api = MagicMock()
+    save_api.save.side_effect = MaximumSaveRetriesExceeded(
+        "Tried 8 times but failed to save\nResponse Header:\n{secret}"
+    )
+
+    with patch("tasks.webcite.modules.cite.WaybackMachineSaveAPI", return_value=save_api):
+        cite.archive_it()
+
+    assert cite.archive_object is None
+    out = capsys.readouterr().out
+    assert "Archive save failed after retries" in out
+    assert "Traceback" not in out
+    assert "secret" not in out

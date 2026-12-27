@@ -9,7 +9,7 @@ Cite: A class for creating and updating citations using templates.
 import traceback
 
 import requests
-from waybackpy.exceptions import TooManyRequestsError
+from waybackpy.exceptions import MaximumSaveRetriesExceeded, TooManyRequestsError
 from datetime import datetime, timedelta
 
 from tasks.webcite.data import list_of_template, web_type, press_release_type, newsgroup_type, news_type, map_type
@@ -165,6 +165,9 @@ class Cite:
                                               str(save_api.timestamp().strftime('%Y%m%d%H%M%S')))
             except TooManyRequestsError as error:
                 print(f"An error occurred while send link to archive site processing: {error}")
+            except MaximumSaveRetriesExceeded as error:
+                first_line = str(error).splitlines()[0] if str(error) else "save retries exceeded"
+                print(f"Archive save failed after retries for {self.url.value.strip()}: {first_line}")
             except requests.exceptions.RequestException as error:
                 print(f"Archive connection error while saving {self.url.value.strip()}: {error}")
             except Exception as error:
