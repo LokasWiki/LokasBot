@@ -89,5 +89,10 @@ def save_page_skipping_locked(page, text: str, summary: str) -> bool:
 
 def is_abuse_filter_disallowed(exc: BaseException) -> bool:
     """Return True if a save failed because an AbuseFilter disallowed it."""
+    abuse_cls = getattr(pywikibot.exceptions, "AbuseFilterDisallowedError", None)
+    if abuse_cls is not None and isinstance(exc, abuse_cls):
+        return True
+    if type(exc).__name__ == "AbuseFilterDisallowedError":
+        return True
     return (isinstance(exc, pywikibot.exceptions.OtherPageSaveError)
             and "disallowed by the AbuseFilter" in str(exc))
