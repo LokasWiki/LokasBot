@@ -160,14 +160,13 @@ class Cite:
             try:
 
                 save_api = WaybackMachineSaveAPI(self.url.value.strip(), self.user_agent)
-                r = requests.get(save_api.save())
-                if r.status_code == 200:
-                    self.archive_object = Archive(save_api.save(),
-                                                  str(save_api.timestamp().strftime('%Y%m%d%H%M%S')))
+                archive_url = save_api.save()
+                self.archive_object = Archive(archive_url,
+                                              str(save_api.timestamp().strftime('%Y%m%d%H%M%S')))
             except TooManyRequestsError as error:
                 print(f"An error occurred while send link to archive site processing: {error}")
-                just_the_string = traceback.format_exc()
-                print(just_the_string)
+            except requests.exceptions.RequestException as error:
+                print(f"Archive connection error while saving {self.url.value.strip()}: {error}")
             except Exception as error:
                 print(f"An error occurred while processing: {error}")
                 just_the_string = traceback.format_exc()
