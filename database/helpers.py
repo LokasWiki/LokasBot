@@ -23,31 +23,15 @@ def update_page_statuses_to_pending(session: Session, task_name: TaskName):
 
 
 def get_articles(session, thread_number, pages_type):
-    if thread_number == 1:
-        thread_number = 0
-
     now = func.now()
 
-    query1 = session.query(Page.id, Page.title, Page.thread_number). \
-        filter_by(status=Status.PENDING, task_name=pages_type, thread_number=1). \
+    query = session.query(Page.id, Page.title, Page.thread_number). \
+        filter_by(status=Status.PENDING, task_name=pages_type, thread_number=thread_number). \
         filter(Page.update_date < now). \
         order_by(Page.update_date). \
-        limit(200).offset(thread_number)
-    query2 = session.query(Page.id, Page.title, Page.thread_number). \
-        filter_by(status=Status.PENDING, task_name=pages_type, thread_number=2). \
-        filter(Page.update_date < now). \
-        order_by(Page.update_date). \
-        limit(200).offset(thread_number)
+        limit(200)
 
-    query3 = session.query(Page.id, Page.title, Page.thread_number). \
-        filter_by(status=Status.PENDING, task_name=pages_type, thread_number=3). \
-        filter(Page.update_date < now). \
-        order_by(Page.update_date). \
-        limit(200).offset(thread_number)
-
-    yield from query1.all()
-    yield from query2.all()
-    yield from query3.all()
+    yield from query.all()
 
 
 def get_page_count(session, pages_type):
