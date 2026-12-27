@@ -66,13 +66,22 @@ def save_page_skipping_locked(page, text: str, summary: str) -> bool:
     webcite used to log the full traceback and retry forever; protected
     pages should simply be dropped from the queue.
 
+    Pages carrying ``{{bots}}``/``{{nobots}}`` raise
+    ``OtherPageSaveError`` with "Editing restricted by ..."; those are also
+    skipped quietly instead of being delayed and retried forever.
+
     Returns:
-        bool: True if saved, False if the page was locked and skipped.
+        bool: True if saved, False if the page was skipped.
     """
     page.text = text
     try:
         page.save(summary=summary)
     except pywikibot.exceptions.LockedPageError:
         logging.warning(f"Page [[{page.title()}]] is locked; skipping.")
+        return False
+    except pywikibot.exceptions.OtherPageSaveError as e:
+        if "Editing restricted by" not in str(e):
+            raise
+        logging.warning(f"Page [[{page.title()}]] is bot-restricted; skipping.")
         return False
     return True
