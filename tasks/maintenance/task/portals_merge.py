@@ -5,7 +5,8 @@ import pywikibot
 from pywikibot import pagegenerators
 
 
-from tasks.maintenance.module import check_status, Pipeline,PipelineTasks,clean_summary,TASK_SUMMARY
+from core.utils.helpers import check_status, save_page_skipping_locked
+from tasks.maintenance.module import Pipeline,PipelineTasks,clean_summary,TASK_SUMMARY
 
 site = pywikibot.Site()
 
@@ -29,8 +30,7 @@ for cat in categories_names:
                 # write processed text back to the page
                 if pipeline.hasChange() and check_status("مستخدم:LokasBot/إيقاف مهمة صيانة المقالات"):
                     print("start save " + page.title())
-                    page.text = processed_text
-                    page.save(summary=clean_summary(processed_summary))
+                    save_page_skipping_locked(page, processed_text, clean_summary(processed_summary))
                 else:
                     print("page not changed " + page.title())
 

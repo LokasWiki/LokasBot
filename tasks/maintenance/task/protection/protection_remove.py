@@ -2,7 +2,7 @@ import logging
 
 import pywikibot
 
-from core.utils.helpers import check_status
+from core.utils.helpers import check_status, save_page_skipping_locked
 from core.utils.pipeline import PipelineWithExtraSteps
 from tasks.maintenance.module import get_pages, TASK_SUMMARY, PipelineTasks, clean_summary
 
@@ -53,8 +53,7 @@ def main(*args: str) -> int:
                     # write processed text back to the page
                     if pipeline.hasChange() and check_status("مستخدم:LokasBot/إيقاف مهمة صيانة المقالات"):
                         print("start save " + page.title())
-                        page.text = processed_text
-                        page.save(summary=clean_summary(processed_summary))
+                        save_page_skipping_locked(page, processed_text, clean_summary(processed_summary))
                     else:
                         print("page not changed " + page.title())
 
