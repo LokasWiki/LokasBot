@@ -4,7 +4,7 @@ import pywikibot
 import wikitextparser as wtp
 
 from core.utils.disambiguation import Disambiguation
-from core.utils.helpers import prepare_str
+from core.utils.helpers import is_valid_title, prepare_str
 
 
 class UnderLinked:
@@ -77,7 +77,7 @@ class UnderLinked:
             # Links such as [[#قسم]] have an empty title; pywikibot.Page()
             # raises ValueError("Title must be specified and not empty ...").
             link_title = (link.title or "").strip()
-            if not link_title:
+            if not link_title or not is_valid_title(link_title):
                 continue
             try:
                 temp_page = pywikibot.Page(self.page.site, link_title)
@@ -94,6 +94,10 @@ class UnderLinked:
                             if len(list(set(links_list))) >= 4:
                                 break
 
+            except (pywikibot.exceptions.InvalidPageError,
+                    pywikibot.exceptions.InvalidTitleError,
+                    ValueError):
+                continue
             except Exception as e:
                 logging.exception(e)
 
