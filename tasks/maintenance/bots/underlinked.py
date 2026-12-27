@@ -94,9 +94,8 @@ class UnderLinked:
                             if len(list(set(links_list))) >= 4:
                                 break
 
-            except (pywikibot.exceptions.InvalidPageError,
+            except (pywikibot.exceptions.PageRelatedError,
                     pywikibot.exceptions.InvalidTitleError,
-                    pywikibot.exceptions.UnsupportedPageError,
                     ValueError):
                 continue
             except Exception as e:
