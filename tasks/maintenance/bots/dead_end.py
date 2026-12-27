@@ -86,9 +86,8 @@ class DeadEnd:
                         else:
                             number_of_link = 1
                             break
-            except (pywikibot.exceptions.InvalidPageError,
+            except (pywikibot.exceptions.PageRelatedError,
                     pywikibot.exceptions.InvalidTitleError,
-                    pywikibot.exceptions.UnsupportedPageError,
                     ValueError):
                 continue
             except Exception as e:
