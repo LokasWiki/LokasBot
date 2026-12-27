@@ -74,6 +74,8 @@ class DeadEnd:
             link_title = (link.title or "").strip()
             if not link_title or not is_valid_title(link_title):
                 continue
+            if ":" in link_title and "." in link_title.split(":", 1)[0]:
+                continue
             try:
                 temp_page = pywikibot.Page(self.page.site, link_title)
                 if temp_page.exists():
@@ -88,6 +90,7 @@ class DeadEnd:
                             break
             except (pywikibot.exceptions.PageRelatedError,
                     pywikibot.exceptions.InvalidTitleError,
+                    pywikibot.exceptions.SiteDefinitionError,
                     ValueError):
                 continue
             except Exception as e:
