@@ -85,3 +85,9 @@ def save_page_skipping_locked(page, text: str, summary: str) -> bool:
         logging.warning(f"Page [[{page.title()}]] is bot-restricted; skipping.")
         return False
     return True
+
+
+def is_abuse_filter_disallowed(exc: BaseException) -> bool:
+    """Return True if a save failed because an AbuseFilter disallowed it."""
+    return (isinstance(exc, pywikibot.exceptions.OtherPageSaveError)
+            and "disallowed by the AbuseFilter" in str(exc))
