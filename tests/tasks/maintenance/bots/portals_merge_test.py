@@ -305,6 +305,17 @@ class TestMain(unittest.TestCase):
         self.assertEqual(len(new_text), len("testtest\n{{شريط بوابات|البرازيل|تلفاز}}"))
         self.assertEqual(new_summary, "Test summary، فحص بوابات")
 
+    def test_preserves_portal_order_when_merging(self):
+        page = unittest.mock.Mock()
+        ltp_mock = MagicMock()
+        ltp_mock.search.return_value = None
+        page.title.return_value = "Example Page"
+        text = "{{شريط بوابات|رياضيات|فلسفة}}{{شريط بوابات|هندسة رياضية}}"
+        pb = PortalsMerge(page, text, "Test summary", ltp_mock)
+        pb.check_portal = MagicMock(side_effect=lambda value: (True, value))
+        new_text, _ = pb.__call__()
+        self.assertEqual(new_text, "\n{{شريط بوابات|رياضيات|فلسفة|هندسة رياضية}}")
+
 
 if __name__ == "__main__":
     unittest.main()

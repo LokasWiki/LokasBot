@@ -79,7 +79,7 @@ class PortalsMerge:
                             number_of_valid_portal += 1
                             list_option.append(f"|{name}")
 
-        for argument in list(set(list_option)):
+        for argument in dict.fromkeys(list_option):
             new_template_option_string += str(argument)
 
         new_template = "{{شريط بوابات" + new_template_option_string + "}}"
