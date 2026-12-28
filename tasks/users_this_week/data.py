@@ -215,12 +215,12 @@ INNER JOIN revision ON rev_actor = actor_id
 INNER JOIN page ON page.page_id = revision.rev_page
 LEFT JOIN block_target bt ON bt.bt_user = actor_user
 WHERE rev_timestamp BETWEEN START_WEEK_DATE AND END_WEEK_DATE
-AND user_registration BETWEEN DATE_BEFORE_30_DAYS and START_WEEK_DATE
+AND user_registration BETWEEN DATE_BEFORE_30_DAYS AND END_WEEK_DATE
 AND page.page_namespace = 0
 AND bt.bt_user IS NULL
 AND ucase(actor_name) NOT LIKE ucase("%BOT") COLLATE utf8mb4_general_ci
 AND actor_name NOT LIKE "%بوت%" collate utf8mb4_general_ci
-and actor_name NOT IN (SELECT user_name FROM user_groups INNER JOIN user ON user_id = ug_user WHERE ug_group = 'editor' or 'autoreview' or 'bot')
+AND actor_name NOT IN (SELECT user_name FROM user_groups INNER JOIN user ON user_id = ug_user WHERE ug_group IN ('editor','autoreview','bot'))
 and actor_name not in (SELECT replace(lt_title, "_", " ")
      FROM pagelinks
      inner join linktarget ON lt_id = pl_target_id
@@ -228,6 +228,39 @@ and actor_name not in (SELECT replace(lt_title, "_", " ")
        AND lt_namespace = 2)
 GROUP BY actor_name
 ORDER BY score DESC,name
+LIMIT 10;
+"""
+    },
+    {
+        "competition_page": "DOMAIN_NAMEمستخدمو الأسبوع الأكثر نشاطا/الأسبوع الWEEK_NUMBER YEAR_NUMBER",
+        "send_alert": True,
+        "title_of_page": "DOMAIN_NAMEمستخدمو الأسبوع الأكثر نشاطا/الأسبوع الWEEK_NUMBER YEAR_NUMBER/مقالات الجدد",
+        "summary": "بوت:تحديث [[ويكيبيديا:مستخدمو الأسبوع الأكثر نشاطا|مشروع مستخدمو الأسبوع الأكثر نشاطًا]] (V1.3.0)",
+        "activity": "مقالات",
+        "team": "أكثر 5 مستخدمين حديثي التسجيل في إنشاء المقالات",
+        "template_stub": "{{وسام الأسبوع 3|WEEK_NUMBER YEAR_NUMBER|RANK|بعدد إنشاء المقالات لحديثي التسجيل|USER_NAME}}",
+        'query': """SELECT actor_name AS name, COUNT(revision.rev_id) AS score
+FROM user
+INNER JOIN actor ON user_id = actor_user
+INNER JOIN revision ON rev_actor = actor_id
+INNER JOIN page ON page.page_id = revision.rev_page
+LEFT JOIN block_target bt ON bt.bt_user = actor_user
+WHERE page.page_namespace = 0
+AND page.page_is_redirect = 0
+AND revision.rev_parent_id = 0
+AND rev_timestamp BETWEEN START_WEEK_DATE AND END_WEEK_DATE
+AND user_registration BETWEEN DATE_BEFORE_30_DAYS AND END_WEEK_DATE
+AND bt.bt_user IS NULL
+AND ucase(actor_name) NOT LIKE ucase("%BOT") COLLATE utf8mb4_general_ci
+AND actor_name NOT LIKE "%بوت%" COLLATE utf8mb4_general_ci
+AND actor_name NOT IN (SELECT user_name FROM user_groups INNER JOIN user ON user_id = ug_user WHERE ug_group IN ('editor','autoreview','bot'))
+AND actor_name NOT IN (SELECT replace(lt_title, "_", " ")
+     FROM pagelinks
+     INNER JOIN linktarget ON lt_id = pl_target_id
+     WHERE pagelinks.pl_from = 7352181 AND lt_namespace = 2)
+GROUP BY actor_name
+HAVING COUNT(*) > 0
+ORDER BY score DESC, name
 LIMIT 10;
 """
     },
