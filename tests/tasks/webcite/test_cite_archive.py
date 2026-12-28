@@ -33,6 +33,30 @@ def test_archive_it_calls_save_api_only_once():
 from waybackpy.exceptions import MaximumSaveRetriesExceeded
 
 
+def _raw_cite():
+    cite = Cite.__new__(Cite)
+    cite.url = MagicMock()
+    cite.url.value = "https://www.theguardian.com/example"
+    cite.user_agent = "test-agent"
+    cite.archive_object = None
+    return cite
+
+
+def test_check_available_on_api_ignores_no_record_and_html_error(capsys):
+    from waybackpy.exceptions import NoCDXRecordFound
+
+    for exc in (NoCDXRecordFound("no records"),
+                ValueError("time data 'HTML' does not match format")):
+        cite = _raw_cite()
+        cdx_api = MagicMock()
+        cdx_api.newest.side_effect = exc
+        with patch("tasks.webcite.modules.cite.WaybackMachineCDXServerAPI",
+                   return_value=cdx_api):
+            cite.check_available_on_api()
+        assert cite.archive_object is None
+        assert capsys.readouterr().out == ""
+
+
 def test_archive_it_handles_connection_error_without_raising(capsys):
     cite = _cite()
     save_api = MagicMock()

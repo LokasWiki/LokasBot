@@ -9,7 +9,11 @@ Cite: A class for creating and updating citations using templates.
 import traceback
 
 import requests
-from waybackpy.exceptions import MaximumSaveRetriesExceeded, TooManyRequestsError
+from waybackpy.exceptions import (
+    MaximumSaveRetriesExceeded,
+    NoCDXRecordFound,
+    TooManyRequestsError,
+)
 from datetime import datetime, timedelta
 
 from tasks.webcite.data import list_of_template, web_type, press_release_type, newsgroup_type, news_type, map_type
@@ -145,13 +149,15 @@ class Cite:
             if not (newest.datetime_timestamp < five_minutes_ago) and (newest.statuscode == 200):
                 self.archive_object = Archive(newest.archive_url, newest.timestamp)
 
+        except (NoCDXRecordFound, ValueError):
+            # Missing snapshots are normal. Wayback's CDX server also
+            # sometimes returns a 403 HTML page which waybackpy misparses as
+            # a snapshot with timestamp "HTML" (raising ValueError).
+            return
+        except requests.exceptions.RequestException as e:
+            print(f"Archive lookup connection error for {self.url.value.strip()}: {e}")
         except Exception as e:
-
             print(f"An error occurred while processing: {e} and url is {self.url.value.strip()}")
-
-            # just_the_string = traceback.format_exc()
-            #
-            # print(just_the_string)
 
     def archive_it(self):
         self.check_available_on_api()
