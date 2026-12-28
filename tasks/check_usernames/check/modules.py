@@ -4,7 +4,7 @@ import pywikibot
 import wikitextparser as wtp
 from pywikibot.data.api import Request
 
-from core.utils.helpers import prepare_str
+from core.utils.helpers import prepare_str, save_page_skipping_locked
 
 
 # todo: move this class to core and move tests files
@@ -114,9 +114,8 @@ class SendAlert:
 
             try:
                 # Save the edited page
-                talk_page.text = text
-                # Save the page
-                talk_page.save(summary="بوت:تنبيه اسم مخالف", minor=False)
+                save_page_skipping_locked(
+                    talk_page, text, "بوت:تنبيه اسم مخالف", minor=False)
             except Exception as error:
                 print(f'Error saving page: {error}')
 
