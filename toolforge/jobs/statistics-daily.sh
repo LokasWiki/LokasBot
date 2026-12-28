@@ -19,6 +19,7 @@ myArrayFiles=( "$HOME"/repos/tasks/statistics/activity_of_bureaucrats.py \
   "$HOME"/repos/tasks/statistics/orphaned_talk_subpages.py \
   "$HOME"/repos/tasks/statistics/orphans_not_tagged_as_orphans.py \
   "$HOME"/repos/tasks/statistics/potential_edit_warring.py \
+  "$HOME"/repos/tasks/statistics/articles_with_most_redirects.py \
   "$HOME"/repos/tasks/statistics/users_by_number_of_portals_creation_with_bot.py \
   "$HOME"/repos/tasks/statistics/articles_in_which_there_is_a_link_to_user_pages.py \
   "$HOME"/repos/tasks/statistics/users_by_number_of_redirect_creation.py \
