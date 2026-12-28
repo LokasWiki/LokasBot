@@ -1,18 +1,20 @@
-"""Read and parse the opt-out list for users_this_week notifications."""
+"""Read the opt-out list for users_this_week notifications from the replica DB."""
 
 import logging
-import re
 
-import pywikibot
+from core.utils.wikidb import Database
 
-OPT_OUT_PAGE = "ويكيبيديا:مستخدمو الأسبوع الأكثر نشاطا/تجاوز"
+#: Page id of ويكيبيديا:مستخدمو الأسبوع الأكثر نشاطا/تجاوز
+OPT_OUT_PAGE_ID = 10433914
 
-_WIKILINK_RE = re.compile(
-    r"\[\[\s*(?:مستخدم|مستخدمة|نقاش المستخدم|نقاش مستخدمة|User|User talk)"
-    r"\s*:\s*([^\]\|#]+)",
-    re.IGNORECASE,
-)
-_PLAIN_LINE_RE = re.compile(r"^\s*\*\s*(?!\[\[)([^\[\]\{\}<>|#]+?)\s*$", re.MULTILINE)
+OPT_OUT_QUERY = f"""
+SELECT replace(lt_title, "_", " ") AS user_name
+FROM pagelinks
+INNER JOIN linktarget ON lt_id = pl_target_id
+WHERE pagelinks.pl_from = {OPT_OUT_PAGE_ID}
+  AND lt_namespace = 2
+ORDER BY user_name
+"""
 
 
 def normalize_username(name: str) -> str:
@@ -20,36 +22,20 @@ def normalize_username(name: str) -> str:
     return " ".join(str(name).replace("_", " ").split()).lower()
 
 
-def parse_opt_out_users(text: str) -> set:
-    """Extract normalized usernames from the opt-out page wikitext."""
-    if not text:
-        return set()
-
-    # Ignore comments and examples inside <nowiki>...</nowiki>.
-    text = re.sub(r"<!--.*?-->", "", text, flags=re.DOTALL)
-    text = re.sub(r"<nowiki>.*?</nowiki>", "", text, flags=re.IGNORECASE | re.DOTALL)
-
-    users = set()
-    for match in _WIKILINK_RE.finditer(text):
-        name = match.group(1).strip()
-        if name:
-            users.add(normalize_username(name))
-
-    for match in _PLAIN_LINE_RE.finditer(text):
-        name = match.group(1).strip()
-        if name and not name.startswith("{{"):
-            users.add(normalize_username(name))
-
-    return users
-
-
-def get_opt_out_users(site=None) -> set:
-    """Read the opt-out page once and return the set of normalized usernames."""
+def get_opt_out_users() -> set:
+    """Query the replica DB once and return normalized usernames to skip."""
     try:
-        page = pywikibot.Page(site or pywikibot.Site(), OPT_OUT_PAGE)
-        if not page.exists():
-            return set()
-        return parse_opt_out_users(page.text)
+        database = Database()
+        database.query = OPT_OUT_QUERY
+        database.get_content_from_database()
+        users = set()
+        for row in database.result:
+            name = row["user_name"]
+            if isinstance(name, bytes):
+                name = name.decode("utf-8")
+            if str(name).strip():
+                users.add(normalize_username(name))
+        return users
     except Exception as exc:  # noqa: BLE001 - never break the weekly job
-        logging.warning("Failed to read opt-out page %s: %s", OPT_OUT_PAGE, exc)
+        logging.warning("Failed to query opt-out users: %s", exc)
         return set()
