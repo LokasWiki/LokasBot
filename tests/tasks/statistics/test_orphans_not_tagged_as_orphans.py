@@ -31,9 +31,11 @@ def test_row_formatters_decode_values():
     row = {
         "Article": "مقالة_تجريبية".encode("utf-8"),
         "Short description": None,
+        "Created": "2026-12-28",
     }
     assert report.article_link(row, [], 0) == "[[مقالة_تجريبية]]"
     assert report.short_description(row, [], 0) == ""
+    assert report.created_date(row, [], 0) == "2026-12-28"
     row["Short description"] = "وصف".encode("utf-8")
     assert report.short_description(row, [], 0) == "وصف"
 

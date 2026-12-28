@@ -105,11 +105,15 @@ def short_description(row, result, index):
     return decode(row['Short description'])
 
 
+def created_date(row, result, index):
+    return decode(row['Created'])
+
+
 columns = [
     ("الرقم", None, index),
     ("المقالة", None, article_link),
     ("الوصف القصير", None, short_description),
-    ("تاريخ الإنشاء", "Created"),
+    ("تاريخ الإنشاء", None, created_date),
 ]
 
 
