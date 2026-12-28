@@ -24,6 +24,7 @@ myArrayFiles=( "$HOME"/repos/tasks/statistics/activity_of_bureaucrats.py \
   "$HOME"/repos/tasks/statistics/uncategorized_templates.py \
   "$HOME"/repos/tasks/statistics/template_sandboxes_with_categories.py \
   "$HOME"/repos/tasks/statistics/indefinitely_fully_protected_redirects.py \
+  "$HOME"/repos/tasks/statistics/indefinitely_semi_protected_redirects.py \
   "$HOME"/repos/tasks/statistics/users_by_number_of_portals_creation_with_bot.py \
   "$HOME"/repos/tasks/statistics/articles_in_which_there_is_a_link_to_user_pages.py \
   "$HOME"/repos/tasks/statistics/users_by_number_of_redirect_creation.py \
