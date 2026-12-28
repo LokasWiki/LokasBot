@@ -40,7 +40,7 @@ def test_formatters():
         report.category_link(row, [row], 0)
         == "[[:تصنيف:صفحات_للحذف|صفحات للحذف]]"
     )
-    talk = dict(row, ns=1, page=b"نقاش:Example")
+    talk = dict(row, ns=1, page="نقاش:Example".encode("utf-8"))
     assert report.page_link(talk, [talk], 0) == "[[{{ns:1}}:نقاش:Example|نقاش:Example]]"
 
 
