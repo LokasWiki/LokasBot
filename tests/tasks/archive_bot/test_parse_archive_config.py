@@ -89,6 +89,9 @@ class TestParseArchiveConfig(unittest.TestCase):
     def test_missing_params_returns_none(self):
         self.assertIsNone(self.parser.parse("{{أرشفة آلية|قسم|10}}"))
 
+    def test_numeric_prefix_returns_none(self):
+        self.assertIsNone(self.parser.parse("{{أرشفة آلية|قسم|30|1}}"))
+
     def test_non_integer_value_returns_none(self):
         self.assertIsNone(
             self.parser.parse("{{أرشفة آلية|قسم|عشرة|نقاش المستخدم:X/أرشيف 1}}")
