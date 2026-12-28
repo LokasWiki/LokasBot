@@ -6,16 +6,19 @@ The SendTemplate class is responsible for querying a database using the query pr
 
 from module import SendTemplate
 from data import list_page_sub_pages
+from tasks.users_this_week.opt_out import get_opt_out_users
 
 
 def main(*args: str) -> int:
+    opt_out_users = get_opt_out_users()
     # Iterate through each page data in list_page_sub_pages
     for page_data in list_page_sub_pages:
         try:
             # to skip bots table
             if page_data['send_alert']:
                 # Create a SendTemplate object with the page data
-                obj = SendTemplate(input_dict=page_data)
+                obj = SendTemplate(input_dict=page_data,
+                                   opt_out_users=opt_out_users)
                 # Send the template to the user
                 obj.send()
         except Exception as e:
