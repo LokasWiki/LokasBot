@@ -1,0 +1,18 @@
+<center>
+<div style="background: #E5E4E2; padding: 0.5em; font-family: Traditional Arabic; font-size: 130%; -moz-border-radius: 0.3em; border-radius: 0.3em;">
+تعرض هذه الصفحة قائمة صفحات النقاش الفرعية التي لا تملك صفحة أصلية أو صفحة أب مباشرة، ولا تملك صفحة مقابلة في نطاق الموضوع، وغير موسومة بقالب [[قالب:G8-exempt|G8-exempt]]. تُحدَّث هذه القائمة أسبوعياً.
+
+<onlyinclude>
+'''حَدَّث BOT_USER_NAME هذه القائمة في : BOT_TIME_NOW (ت ع م) '''
+</onlyinclude>
+</div>
+</center>
+<center>
+<div style="background: #E5E4E2; padding: 0.5em; -moz-border-radius: 0.3em; border-radius: 0.3em;">
+__NOTOC__
+BOT_TABLE_BODY
+</div>
+</center>
+
+[[تصنيف:إحصاءات ويكيبيديا]]
+[[تصنيف:إحصاءات يحدثها LokasBot]]
