@@ -36,6 +36,7 @@ myArrayFiles=( "$HOME"/repos/tasks/statistics/activity_of_bureaucrats.py \
   "$HOME"/repos/tasks/statistics/long_pages.py \
   "$HOME"/repos/tasks/statistics/fully_salted_titles_with_unusually_long_expiries.py \
   "$HOME"/repos/tasks/statistics/short_descriptions_invalid_spaces.py \
+  "$HOME"/repos/tasks/statistics/potential_biographies_dead_4.py \
   "$HOME"/repos/tasks/statistics/users_by_number_of_portals_creation_with_bot.py \
   "$HOME"/repos/tasks/statistics/articles_in_which_there_is_a_link_to_user_pages.py \
   "$HOME"/repos/tasks/statistics/users_by_number_of_redirect_creation.py \
