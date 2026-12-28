@@ -6,6 +6,7 @@ import pywikibot
 from pywikibot import config as _config
 
 from core.utils.helpers import save_page_skipping_locked
+from tasks.users_this_week.opt_out import normalize_username
 
 
 class Translator:
@@ -320,12 +321,13 @@ class SubPage(Base):
 
 
 class SendTemplate(Base):
-    def __init__(self, input_dict):
+    def __init__(self, input_dict, opt_out_users=None):
         """
         Initialize a SendTemplate object with a dictionary of input parameters.
         :param input_dict: A dictionary of input parameters with keys:
             - 'query': The query to be executed on the database.
             - 'template_stub': The stub of the template to be sent to users, with placeholders for year, week, and rank.
+        :param opt_out_users: Optional set of normalized usernames to skip.
         """
         super().__init__()
 
@@ -333,6 +335,7 @@ class SendTemplate(Base):
         self.database.query = input_dict['query']
         self.database.get_content_from_database()
         self.input_dict = input_dict
+        self.opt_out_users = opt_out_users or set()
 
     def send(self):
         """
@@ -351,6 +354,10 @@ class SendTemplate(Base):
                 current_score = score
             if rank > 6:
                 break
+
+            if normalize_username(name) in self.opt_out_users:
+                print(f"تخطي المستخدم المدرج في صفحة التجاوز: {name}")
+                continue
 
             # Retrieve the user talk page
             user = pywikibot.User(site, name)
