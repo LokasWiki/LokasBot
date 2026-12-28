@@ -33,6 +33,7 @@ myArrayFiles=( "$HOME"/repos/tasks/statistics/activity_of_bureaucrats.py \
   "$HOME"/repos/tasks/statistics/orphans_with_incoming_links.py \
   "$HOME"/repos/tasks/statistics/broken_wikiproject_templates.py \
   "$HOME"/repos/tasks/statistics/bizarrely_subnested_userpages.py \
+  "$HOME"/repos/tasks/statistics/long_pages.py \
   "$HOME"/repos/tasks/statistics/users_by_number_of_portals_creation_with_bot.py \
   "$HOME"/repos/tasks/statistics/articles_in_which_there_is_a_link_to_user_pages.py \
   "$HOME"/repos/tasks/statistics/users_by_number_of_redirect_creation.py \
