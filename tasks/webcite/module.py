@@ -39,6 +39,7 @@ class ProcessArticle:
         self.title = title
         self.thread_number = thread_number
         self.limiter = limiter
+        self.page_query = None
         self.summary = "بوت:الإبلاغ عن رابط معطوب أو مؤرشف V1.6.4"
 
     def start(self):
@@ -74,7 +75,9 @@ class ProcessArticle:
                                 self._delete_page()
 
                             except Exception as e:
-                                if is_abuse_filter_disallowed(e):
+                                if isinstance(e, pywikibot.exceptions.EditConflictError):
+                                    logging.warning(f"Page {self.title} edit conflict; delaying.")
+                                elif is_abuse_filter_disallowed(e):
                                     logging.warning(f"Page {self.title} blocked by AbuseFilter; delaying.")
                                 else:
                                     logging.error(f"An error occurred while processing {self.title}: {e}")
@@ -91,7 +94,9 @@ class ProcessArticle:
 
 
         except Exception as e:
-            if is_abuse_filter_disallowed(e):
+            if isinstance(e, pywikibot.exceptions.EditConflictError):
+                logging.warning(f"Page {self.title} edit conflict; delaying.")
+            elif is_abuse_filter_disallowed(e):
                 logging.warning(f"Page {self.title} blocked by AbuseFilter; delaying.")
             else:
                 logging.error(f"An error occurred while processing {self.title}: {e}")
