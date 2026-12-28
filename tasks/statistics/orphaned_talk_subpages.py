@@ -5,7 +5,7 @@ from tasks.statistics.module import UpdatePage, ArticleTables, index
 # so its linktarget title is the same: G8-exempt.
 query = """SELECT
   pg1.page_namespace,
-  pg1.page_title AS `Page`
+  pg1.page_title
 FROM
   page AS pg1
 WHERE
