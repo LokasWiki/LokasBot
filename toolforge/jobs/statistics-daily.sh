@@ -27,6 +27,7 @@ myArrayFiles=( "$HOME"/repos/tasks/statistics/activity_of_bureaucrats.py \
   "$HOME"/repos/tasks/statistics/indefinitely_semi_protected_redirects.py \
   "$HOME"/repos/tasks/statistics/pages_with_most_distinct_editors_last_month.py \
   "$HOME"/repos/tasks/statistics/largest_unassessed_articles.py \
+  "$HOME"/repos/tasks/statistics/largest_articles_not_included_in_wikiprojects.py \
   "$HOME"/repos/tasks/statistics/users_by_number_of_portals_creation_with_bot.py \
   "$HOME"/repos/tasks/statistics/articles_in_which_there_is_a_link_to_user_pages.py \
   "$HOME"/repos/tasks/statistics/users_by_number_of_redirect_creation.py \
