@@ -1,36 +1,46 @@
+import logging
 from unittest.mock import MagicMock, patch
 
 from tasks.users_this_week.opt_out import (
+    OPT_OUT_PAGE_ID,
     normalize_username,
-    parse_opt_out_users,
+    get_opt_out_users,
 )
 
 
-def test_parse_ignores_comments_and_nowiki_examples():
-    text = """
-* {{صغير|إن كنت لا ترغب باستلام رسائل بوت [[ويكيبيديا:مستخدمو الأسبوع الأكثر نشاطا]] سجل اسمك كالتالي}}:
-<nowiki>* [[مستخدم:مثال]]</nowiki>
-<!-- * [[مستخدم:مخفي]] -->
-* [[مستخدم:Mishary94]]
-"""
-    assert parse_opt_out_users(text) == {"mishary94"}
+def test_query_uses_page_id_and_user_namespace():
+    assert OPT_OUT_PAGE_ID == 10433914
+    assert "pl_from = 10433914" in __import__(
+        "tasks.users_this_week.opt_out", fromlist=["OPT_OUT_QUERY"]).OPT_OUT_QUERY
+    assert "lt_namespace = 2" in __import__(
+        "tasks.users_this_week.opt_out", fromlist=["OPT_OUT_QUERY"]).OPT_OUT_QUERY
 
 
-def test_parse_supports_links_and_plain_names_and_normalizes():
-    text = """
-* [[مستخدم:أحمد_علي|أحمد]]
-* [[نقاش المستخدم:Test_User]]
-* [[User:AnotherUser]]
-* Raw User
-"""
-    users = parse_opt_out_users(text)
-    assert users == {
-        "أحمد علي",
-        "test user",
-        "anotheruser",
-        "raw user",
-    }
+def test_get_opt_out_users_reads_sql_rows_and_normalizes():
+    fake_db = MagicMock()
+    fake_db.result = [
+        {"user_name": b"Mishary94"},
+        {"user_name": "Other_User"},
+    ]
+    with patch("tasks.users_this_week.opt_out.Database", return_value=fake_db):
+        users = get_opt_out_users()
+    assert users == {"mishary94", "other user"}
+    assert "10433914" in fake_db.query
+    fake_db.get_content_from_database.assert_called_once()
+
+
+def test_get_opt_out_users_returns_empty_set_on_db_error(caplog):
+    with patch("tasks.users_this_week.opt_out.Database",
+               side_effect=RuntimeError("db down")):
+        with caplog.at_level(logging.WARNING):
+            users = get_opt_out_users()
+    assert users == set()
+    assert any("Failed to query opt-out users" in r.message for r in caplog.records)
+
+
+def test_normalize_username():
     assert normalize_username("Mishary94") == "mishary94"
+    assert normalize_username("User_Name") == "user name"
 
 
 def test_send_skips_opt_out_user_and_sends_to_others(caplog):
