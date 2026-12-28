@@ -10,6 +10,16 @@ import pywikibot
 from tasks.archive_bot.domain.repositories.wiki_repository import WikiRepository
 
 
+def _is_title_blacklist_error(exc: BaseException) -> bool:
+    """Return True for non-retryable title/spam blacklist errors."""
+    for name in ('TitleblacklistError', 'SpamblacklistError'):
+        cls = getattr(pywikibot.exceptions, name, None)
+        if cls is not None and isinstance(exc, cls):
+            return True
+    return type(exc).__name__ in {
+        'TitleblacklistError', 'SpamblacklistError'} or 'title-blacklisted' in str(exc)
+
+
 class PywikibotWikiRepository(WikiRepository):
     """Wiki repository backed by pywikibot."""
 
@@ -41,7 +51,11 @@ class PywikibotWikiRepository(WikiRepository):
             page.save(summary=summary, minor=self.minor_edit)
             return True
         except Exception as exc:  # noqa: BLE001 - pywikibot raises many types
-            self.logger.error("Failed to save %s: %s", title, exc)
+            if _is_title_blacklist_error(exc):
+                self.logger.warning(
+                    "Page [[%s]] is title-blacklisted; skipping.", title)
+            else:
+                self.logger.error("Failed to save %s: %s", title, exc)
             return False
 
     def get_old_text(self, title: str,
@@ -61,6 +75,9 @@ class PywikibotWikiRepository(WikiRepository):
             if target_revid is None:
                 return None
             # Fetch only the single snapshot's content.
+            get_revision = getattr(page, "get_revision", None)
+            if callable(get_revision):
+                return get_revision(target_revid, content=True).text or ""
             return page.getOldVersion(target_revid) or ""
         except Exception as exc:  # noqa: BLE001
             self.logger.error("Failed to load history for %s: %s", title, exc)
@@ -77,6 +94,8 @@ class PywikibotWikiRepository(WikiRepository):
         return bool(edit and edit[0] == "sysop")
 
     def list_archive_counters(self, base_prefix: str) -> List[int]:
+        if not base_prefix or not base_prefix.strip():
+            return []
         page = pywikibot.Page(self.site, base_prefix)
         namespace = page.namespace()
         prefix = page.title(with_ns=False)

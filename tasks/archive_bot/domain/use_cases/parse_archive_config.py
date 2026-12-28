@@ -67,6 +67,10 @@ class ParseArchiveConfig:
             return None
 
         base_prefix, counter = self._split_counter(values[2])
+        if not base_prefix:
+            # Malformed config such as {{أرشفة آلية|قسم|30|1}}: the third
+            # argument must be an archive title, not just a counter.
+            return None
         return ArchiveConfig(
             archive_type=archive_type,
             value=value,

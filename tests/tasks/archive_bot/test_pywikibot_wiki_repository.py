@@ -26,6 +26,22 @@ def test_save_page_uses_summary_and_minor():
     page.save.assert_called_once_with(summary="أرشفة", minor=True)
 
 
+def test_save_page_warns_on_title_blacklist(caplog):
+    repository = PywikibotWikiRepository(site=Mock())
+    with patch("tasks.archive_bot.data.pywikibot_wiki_repository.pywikibot.Page") as page_cls:
+        page_cls.return_value.save.side_effect = Exception(
+            "Page [[ar:X]] is title-blacklisted.")
+        with caplog.at_level("WARNING"):
+            assert repository.save_page("X", "text", "أرشفة") is False
+    assert any("title-blacklisted" in r.message for r in caplog.records)
+    assert not any(r.levelname == "ERROR" for r in caplog.records)
+
+
+def test_list_archive_counters_empty_prefix():
+    repository = PywikibotWikiRepository(site=Mock())
+    assert repository.list_archive_counters("") == []
+
+
 def test_save_page_returns_false_on_error():
     repository = PywikibotWikiRepository(site=Mock())
 
