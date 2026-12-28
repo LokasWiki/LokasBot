@@ -29,9 +29,10 @@ def test_titles_and_stub():
     assert report.build_page_title(no_sub) == (
         "ويكيبيديا:تقارير قاعدة البيانات/الصفحات الطويلة/نقاش البوابة (بلا صفحات فرعية)"
     )
-    text = report.build_page_text({"label": "وحدة"}, "BOT_TABLE_BODY")
+    text = report.build_page_text({"label": "وحدة"}, "<table/>")
     assert "نطاق وحدة" in text
     assert "BOT_TABLE_BODY" not in text
+    assert "<table/>" in text
     assert os.path.exists(
         os.path.join(os.path.dirname(report.__file__), "stub", "long_pages_namespace.txt")
     )
