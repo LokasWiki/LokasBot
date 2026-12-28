@@ -5,6 +5,8 @@ import pymysql
 import pywikibot
 from pywikibot import config as _config
 
+from core.utils.helpers import save_page_skipping_locked
+
 
 class Translator:
     """A class for translating English words to Arabic.
@@ -366,11 +368,8 @@ class SendTemplate(Base):
             text += "\n~~~~"
             try:
                 # Save the edited page
-
-                talk_page.text = text
-
-                # Save the page
-                talk_page.save(
+                save_page_skipping_locked(
+                    talk_page, text,
                     "بوت: توزيع أوسمة [[ويكيبيديا:مستخدمو الأسبوع الأكثر نشاطا|مشروع مستخدمو الأسبوع الأكثر نشاطًا]] (V1.3.0)",
                     minor=False
                 )

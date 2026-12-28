@@ -58,7 +58,8 @@ def check_edit_age(page, number_of_hours=3):
 
     return status
 
-def save_page_skipping_locked(page, text: str, summary: str) -> bool:
+def save_page_skipping_locked(page, text: str, summary: str,
+                              minor: bool = True) -> bool:
     """Save ``text`` to ``page``; skip (and log at warning level) if locked.
 
     Sysop-protected pages (e.g. ``الصفحة الرئيسة``) raise
@@ -75,7 +76,10 @@ def save_page_skipping_locked(page, text: str, summary: str) -> bool:
     """
     page.text = text
     try:
-        page.save(summary=summary)
+        if minor:
+            page.save(summary=summary)
+        else:
+            page.save(summary=summary, minor=False)
     except pywikibot.exceptions.LockedPageError:
         logging.warning(f"Page [[{page.title()}]] is locked; skipping.")
         return False

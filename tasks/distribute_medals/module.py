@@ -8,6 +8,8 @@ import pymysql
 import pywikibot
 from pywikibot import config as _config
 
+from core.utils.helpers import save_page_skipping_locked
+
 
 class Base:
     def __init__(self):
@@ -285,11 +287,10 @@ class SendTemplate(Base):
             try:
                 # Save the edited page
                 print("start send to " + name)
-                talk_page.text = text
                 summary = str("بوت:[[ويكيبيديا:توزيع أوسمة|توزيع أوسمة]] (NUMBER_COUNT تعديل) (v2.1.0)").replace(
                     'NUMBER_COUNT', str(self.input_dict['number']))
                 # Save the page
-                talk_page.save(summary=summary,minor=False)
+                save_page_skipping_locked(talk_page, text, summary, minor=False)
             except Exception as error:
                 print(f'Error saving page: {error}')
             
