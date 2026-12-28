@@ -5,7 +5,7 @@ from tasks.statistics import largest_unassessed_articles as report
 
 def test_page_name_and_stub():
     assert report.page_name == (
-        "ويكيبيديا:تقارير قاعدة البيانات/أكبر المقالات غير المقيَّمة"
+        "ويكيبيديا:تقارير قاعدة البيانات/أكبر المقالات غير المقيمة"
     )
     stub_path = os.path.join(
         os.path.dirname(report.__file__),

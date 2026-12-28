@@ -52,7 +52,7 @@ SELECT
     ) AS `Number of WikiProjects`
 FROM main_query;"""
 file_path = 'stub/largest_unassessed_articles.txt'
-page_name = "ويكيبيديا:تقارير قاعدة البيانات/أكبر المقالات غير المقيَّمة"
+page_name = "ويكيبيديا:تقارير قاعدة البيانات/أكبر المقالات غير المقيمة"
 
 
 def decode(value):
