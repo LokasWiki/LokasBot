@@ -92,7 +92,9 @@ def build_columns(entry):
     def title_link(row, result, idx):
         title = decode(row["title"])
         label = title.replace("_", " ")
-        return f"[[{{{{ns:{ns}}}}}:{title}|{label}]]"
+        # Leading colon keeps category/file namespace links inline in the table
+        # instead of adding the report page to every listed category or embedding files.
+        return f"[[:{{{{ns:{ns}}}}}:{title}|{label}]]"
 
     def page_size(row, result, idx):
         return str(int(row["size"]))

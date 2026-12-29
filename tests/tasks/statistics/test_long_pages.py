@@ -44,5 +44,13 @@ def test_columns_and_formatters():
     title_link = columns[0][2]
     size = columns[1][2]
     row = {"title": "Test/Sub_page".encode("utf-8"), "size": 12345}
-    assert title_link(row, [row], 0) == "[[{{ns:828}}:Test/Sub_page|Test/Sub page]]"
+    assert title_link(row, [row], 0) == "[[:{{ns:828}}:Test/Sub_page|Test/Sub page]]"
     assert size(row, [row], 0) == "12345"
+
+
+def test_category_and_file_links_are_inline():
+    for ns, label in [(14, "تصنيف"), (6, "ملف")]:
+        title_link = report.build_columns({"label": label, "ns": ns})[0][2]
+        row = {"title": "Example_page".encode("utf-8"), "size": 10}
+        assert title_link(row, [row], 0) == f"[[:{{{{ns:{ns}}}}}:Example_page|Example page]]"
+        assert title_link(row, [row], 0).startswith("[[:{{ns:")
